@@ -1,0 +1,61 @@
+{
+  "policy": "best_per_stage",
+  "vram": {
+    "total_mib": 12288,
+    "reserved_mib": 1200,
+    "kv_overhead_mib": 0,
+    "exclusive_residency": true,
+    "weights_mib": {}
+  },
+  "stages": {
+    "plan": {
+      "model": "local-model",
+      "role": "extract",
+      "temperature": 0.2,
+      "max_tokens": 3000,
+      "why": "Strict-JSON decomposition of the goal into chunks."
+    },
+    "research": {
+      "model": "local-model",
+      "role": "describe_qa",
+      "temperature": 0.3,
+      "max_tokens": 1200,
+      "why": "Short prose notes before code."
+    },
+    "build": {
+      "model": "local-model",
+      "role": "codegen",
+      "temperature": 1.0,
+      "max_tokens": 3000,
+      "why": "Writes the source and tests for one chunk."
+    },
+    "validate": {
+      "model": null,
+      "role": null,
+      "why": "Deterministic gate: py_compile, an AST stub scan and the pytest exit code. No model is consulted."
+    },
+    "review": {
+      "model": "local-model",
+      "role": "reason",
+      "temperature": 0.3,
+      "max_tokens": 2500,
+      "why": "Reads real pytest output and diagnoses the failure.",
+      "timeout_s": 240
+    }
+  },
+  "max_build_attempts": 3,
+  "contract_profile": "strict",
+  "contracts": {
+    "strict": {
+      "allow_imports": [],
+      "allow_network": false,
+      "min_assertions": 2,
+      "require_known_addresses": false,
+      "known_addresses": []
+    }
+  },
+  "max_consecutive_blocks": 2,
+  "block_on_identical_rebuild": true,
+  "review_self_explanatory": false,
+  "review_on_pass": false
+}

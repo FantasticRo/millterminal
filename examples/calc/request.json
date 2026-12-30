@@ -1,0 +1,1 @@
+{"protocol": 1, "goal": "Fix the bug in average() so test_calc.py passes. Do not edit the tests.", "worktree": "/ABSOLUTE/PATH/TO/examples/calc", "allowed_files": ["calc.py"], "read_only_tests": ["tests/test_calc.py"], "verify": ["python", "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"]}

@@ -1,0 +1,167 @@
+{
+  "policy": "best_per_stage",
+  "vram": {
+    "total_mib": 12288,
+    "reserved_mib": 1200,
+    "kv_overhead_mib": 0,
+    "exclusive_residency": true,
+    "weights_mib": {
+      "qwen/qwen2.5-coder-14b": 9205,
+      "qwen2.5-coder-7b-instruct": 4465,
+      "qwen/qwen3.5-9b": 6246,
+      "qwen3.5-9b-mtp": 7055,
+      "google/gemma-4-12b-qat": 6820,
+      "recursivesi/flint": 19680,
+      "deepseek-r1-distill-qwen-14b": 8571,
+      "qwen3-vl-8b-instruct": 5898,
+      "qwen2.5-vl-7b-instruct": 6830,
+      "allenai/olmocr-2-7b": 5755
+    }
+  },
+  "stages": {
+    "plan": {
+      "model": "recursivesi/flint",
+      "role": "extract",
+      "temperature": 0.2,
+      "max_tokens": 3000,
+      "why": "Strict-JSON decomposition. A non-reasoning instruct model is required here: the reasoning-class models spend their whole token budget thinking and return nothing. Role `extract` because its system prompt is built for structured output."
+    },
+    "research": {
+      "model": "recursivesi/flint",
+      "role": "describe_qa",
+      "temperature": 0.3,
+      "max_tokens": 1200,
+      "why": "Short prose notes before code. Same model as plan and it fits alongside the builder, so plan->research->build costs no swap at all."
+    },
+    "build": {
+      "model": "recursivesi/flint",
+      "role": "codegen",
+      "temperature": 1.0,
+      "max_tokens": 3000,
+      "why": "Flint is the consolidated code model (gemma until 2026-11-08). The codegen role uses local_llm.py's verified pre-closed thought channel, so max_tokens is spent on source code rather than hidden reasoning."
+    },
+    "validate": {
+      "model": null,
+      "role": null,
+      "why": "DETERMINISTIC BY CONSTRUCTION. py_compile + an AST stub scan + pytest exit code. No model is consulted, because a small model asked 'does this work?' will say yes. This is the gate; see README 'Never weaken the gate'."
+    },
+    "review": {
+      "model": "recursivesi/flint",
+      "role": "reason",
+      "temperature": 0.3,
+      "max_tokens": 2500,
+      "why": "Critique and failure diagnosis are the one place a reasoning model earns its swap cost and its 900s budget. Reads real pytest output, never guesses at it.",
+      "timeout_s": 240
+    }
+  },
+  "max_build_attempts": 3,
+  "contract_profile": "defi_live",
+  "contracts": {
+    "strict": {
+      "allow_imports": [],
+      "allow_network": false,
+      "min_assertions": 2,
+      "require_known_addresses": false,
+      "known_addresses": []
+    },
+    "defi_live": {
+      "allow_imports": [
+        "eth_utils",
+        "eth_abi",
+        "eth_hash",
+        "eth_typing",
+        "requests"
+      ],
+      "allow_network": true,
+      "network_allowlist": [
+        "bsc-dataseed.binance.org",
+        "bsc-dataseed1.defibit.io",
+        "bsc-dataseed1.ninicoin.io",
+        "rpc.ankr.com"
+      ],
+      "out_of_scope": [
+        "signing transactions or handling private keys (eth_account is deliberately absent), so build UNSIGNED transaction dicts and raw calldata and let a human sign them",
+        "broadcasting transactions with eth_sendRawTransaction; read-only eth_call and eth_blockNumber are fine"
+      ],
+      "min_assertions": 2,
+      "require_known_addresses": true,
+      "reference_facts": [
+        "UNVERIFIED BY A HUMAN -- see _facts_provenance below. Verify before any live use.",
+        "Chain: BNB Smart Chain (BSC) mainnet, chain id 56, native token BNB, 18 decimals.",
+        "THE ONLY WAY TO REACH THE CHAIN is JSON-RPC POST to https://bsc-dataseed.binance.org",
+        "There is NO REST API for BSC. Endpoints like https://api.binance.org/api/v3/... do",
+        "  not exist -- do not invent a URL. If you need chain data, POST JSON-RPC to the",
+        "  URL above with {\"jsonrpc\":\"2.0\",\"id\":1,\"method\":...,\"params\":[...]}.",
+        "Useful JSON-RPC methods: eth_blockNumber (no params), eth_call ([{to,data},\"latest\"]),",
+        "  eth_getBalance ([address,\"latest\"]). All results are hex strings: int(result, 16).",
+        "PancakeSwap V2 router address: 0x10ED43C6E978F3EBC75B53D8A95068378D12E765",
+        "PancakeSwap V2 factory address: 0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73",
+        "WBNB token address: 0xbb4CdB9CBd767819aD645449CA38C52C33CC2cFe (18 decimals)",
+        "USDT token address on BSC: 0x55d398326f99059fF775485246999027B3197955 (18 decimals, NOT 6)",
+        "BUSD token address: 0xe9e7CEA3DedcA5984780BafC599bD69ADd087D56 (18 decimals)",
+        "Function selector swapExactTokensForTokens(uint256,uint256,address[],address,uint256) = 0x38ed1739",
+        "Function selector swapExactETHForTokens(uint256,address[],address,uint256) = 0x7ff36ab5",
+        "Function selector getAmountsOut(uint256,address[]) = 0xd06ca61f",
+        "Function selector approve(address,uint256) = 0x095ea7b3",
+        "Function selector allowance(address,address) = 0xdd62ed3e",
+        "Function selector balanceOf(address) = 0x70a08231",
+        "Function selector decimals() = 0x313ce567",
+        "Function selector getPair(address,address) = 0xe6a43905 (on the FACTORY)",
+        "Function selector getReserves() = 0x0902f1ac (on a PAIR; returns reserve0, reserve1, timestamp)",
+        "Function selector token0() = 0x0dfe1681 and token1() = 0xd21220a7 (on a PAIR)",
+        "Selectors are keccak256(signature)[:4]; compute them with eth_utils.keccak, never by hand.",
+        "eth_abi is 5.x: `from eth_abi import encode, decode`. encode_abi/decode_abi DO NOT EXIST.",
+        "  encode(['uint256','address[]'], [amt, path]) -> bytes; calldata = selector + that.",
+        "eth_utils: `from eth_utils import keccak, to_checksum_address, is_address`.",
+        "TEST INPUTS: use the verified addresses above (WBNB/USDT/router/factory). Never invent",
+        "  a placeholder address in a test -- the gate refuses invented addresses there too.",
+        "TO FIND A PAIR ADDRESS, call getPair(tokenA, tokenB) on the factory via eth_call.",
+        "  Do NOT compute it by CREATE2 and NEVER derive it by concatenating or adding the",
+        "  two token addresses -- that is not how pair addresses work and produces a",
+        "  plausible-looking address that does not exist.",
+        "PancakeSwap V2 getAmountOut formula (fee is 0.25%, i.e. 9975/10000):",
+        "  amountInWithFee = amountIn * 9975",
+        "  numerator   = amountInWithFee * reserveOut",
+        "  denominator = reserveIn * 10000 + amountInWithFee",
+        "  amountOut   = numerator // denominator      (integer division, never float)",
+        "A swap path is a list of token addresses, e.g. [WBNB, USDT] for BNB->USDT.",
+        "Amounts are integer base units (wei-style): 1 WBNB = 10**18.",
+        "Use int and Decimal only. NEVER use float for token amounts or reserves."
+      ]
+    }
+  },
+  "max_consecutive_blocks": 2,
+  "block_on_identical_rebuild": true,
+  "review_self_explanatory": false,
+  "resident_pair": {
+    "plan": {
+      "model": "recursivesi/flint",
+      "role": "reason",
+      "temperature": 0.2,
+      "max_tokens": 4000
+    },
+    "research": {
+      "model": "recursivesi/flint",
+      "role": "describe_qa",
+      "temperature": 0.3,
+      "max_tokens": 3000
+    },
+    "build": {
+      "model": "recursivesi/flint",
+      "role": "codegen",
+      "temperature": 1.0,
+      "max_tokens": 3000
+    },
+    "validate": {
+      "model": null,
+      "role": null
+    },
+    "review": {
+      "model": "recursivesi/flint",
+      "role": "reason",
+      "temperature": 0.3,
+      "max_tokens": 4000
+    }
+  },
+  "review_on_pass": false
+}
