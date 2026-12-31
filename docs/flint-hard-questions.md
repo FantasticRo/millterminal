@@ -1,6 +1,6 @@
 # Flint on five hard questions
 
-These results are for the **model on its own, without MillTerminal**. They show what the model can do, not what MillTerminal adds. A side-by-side comparison has not been published yet.
+These results are for the **model on its own, without MillTerminal**. They show what the model can do, not what MillTerminal adds. For a side-by-side comparison, see [benchmarks.md](benchmarks.md). It is a later, separate set of runs, so its numbers differ from these.
 
 **Model:** [Flint](https://huggingface.co/RecursiveSI/flint) by [Recursive](https://recursive.com/) ([team page on Hugging Face](https://huggingface.co/RecursiveSI)). The runs used the original Flint, not v1.1, as the 4-bit Q4_K_M file from [lmstudio-community](https://huggingface.co/lmstudio-community/flint-GGUF).
 

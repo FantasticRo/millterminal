@@ -26,6 +26,18 @@ Passing tests is only as good as the tests themselves, so review the changes bef
 
 Only the validate step can seal a chunk, and it never asks a model. A failed chunk goes back to build with the real test output, plus a review when the cause is not obvious. It is blocked when it runs out of attempts or stops making progress.
 
+## Results with Flint
+
+Five hard Python tasks, six runs each, on one Tesla P40. Every answer was graded by separate tests that the model never saw.
+
+| | Flint alone | MillTerminal 0.1.0 | MillTerminal 0.2.0 |
+|---|---|---|---|
+| Passed | 20 of 30 | 8 of 30 | **26 of 30** |
+| Wrong answers reported as done | 10 | 2 | 1 |
+| Median time per run | 6.1 min | 2.1 min | 6.4 min |
+
+Version 0.1.0 switched Flint's thinking off during builds and did worse than the model alone. Version 0.2.0 lets it think. It uses about twice the tokens of Flint alone, and it still passed only 2 of 6 on one task, `bencode`. The sample is small and 0.2.0 was tuned after seeing the 0.1.0 results on these same tasks. See [docs/benchmarks.md](docs/benchmarks.md) for every task and the limits of this test.
+
 ## Safety
 
 The network guard is **not a security boundary**. Model-written code can still do harm. Run MillTerminal in a container or a virtual machine, and keep credentials and important files out of it. See [SECURITY.md](SECURITY.md).
@@ -60,7 +72,7 @@ The terminal UI needs one extra: `python -m pip install -e ".[tui]"`.
 
 Start a local server that speaks the OpenAI API (LM Studio listens on `http://localhost:1234/v1`) and load one instruction-tuned chat model that fits your card, with a context length of at least 8192 tokens. A model trained for code works best. See [docs/hardware.md](docs/hardware.md) for sizes by card.
 
-One option is [Flint](https://huggingface.co/RecursiveSI/flint) by [Recursive](https://recursive.com/). See [how it did on five hard coding questions](docs/flint-hard-questions.md), tested on its own without MillTerminal.
+One option is [Flint](https://huggingface.co/RecursiveSI/flint) by [Recursive](https://recursive.com/). See [how it did on five hard coding questions](docs/flint-hard-questions.md), tested on its own without MillTerminal, and the [side-by-side results](docs/benchmarks.md).
 
 Tell MillTerminal which model to use with `LLT_MODEL` set to the id your server lists. If your server is elsewhere, set `LOCAL_LLM_ENDPOINT`.
 
@@ -122,4 +134,4 @@ The tests need no model and no secret.
 
 ## Project files
 
-[CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [docs/hardware.md](docs/hardware.md), [LICENSE](LICENSE) (Apache 2.0).
+[CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [docs/hardware.md](docs/hardware.md), [docs/benchmarks.md](docs/benchmarks.md), [CHANGELOG.md](CHANGELOG.md), [LICENSE](LICENSE) (Apache 2.0).

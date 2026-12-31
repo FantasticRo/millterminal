@@ -16,7 +16,7 @@ def test_pyproject_metadata():
     data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     proj = data["project"]
     assert proj["name"] == "millterminal"
-    assert proj["version"] == "0.1.0"
+    assert proj["version"] == "0.2.0"
     assert proj["requires-python"] == ">=3.11"
     assert proj["scripts"] == {"millterminal": "llt.cli:main"}
     assert "textual" not in " ".join(proj.get("dependencies", []))
@@ -76,7 +76,7 @@ def test_wheel_contains_default_roster(tmp_path):
     r = subprocess.run([uv, "build", "--wheel", "--out-dir", str(tmp_path), str(ROOT)],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
-    wheels = list(tmp_path.glob("millterminal-0.1.0-*.whl"))
+    wheels = list(tmp_path.glob("millterminal-0.2.0-*.whl"))
     assert wheels, list(tmp_path.iterdir())
     with zipfile.ZipFile(wheels[0]) as z:
         names = z.namelist()
