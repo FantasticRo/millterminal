@@ -44,6 +44,8 @@ The terminal UI needs one extra: `python -m pip install -e ".[tui]"`.
 
 Start a local server that speaks the OpenAI API (LM Studio listens on `http://localhost:1234/v1`) and load one instruction-tuned chat model that fits your card, with a context length of at least 8192 tokens. A model trained for code works best. See [docs/hardware.md](docs/hardware.md) for sizes by card.
 
+One option is [Flint](https://huggingface.co/RecursiveSI/flint) by [Recursive](https://recursive.com/). See [how it did on five hard coding questions](docs/flint-hard-questions.md), tested on its own without MillTerminal.
+
 Tell MillTerminal which model to use with `LLT_MODEL` set to the id your server lists. If your server is elsewhere, set `LOCAL_LLM_ENDPOINT`.
 
 ```
