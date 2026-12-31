@@ -4,6 +4,22 @@ MillTerminal loops a local language model through planning, research, build, val
 
 Python is the supported language. C# and web (HTML, CSS, JavaScript) support is **experimental**.
 
+## Why this is needed
+
+Local models can write useful code, but they also leave stubs, break tests and say they are finished when they are not. If you use one through a chat window, you have to catch that yourself: run the code, paste the error back and ask again.
+
+## What MillTerminal adds
+
+MillTerminal runs that loop for you, and ordinary code, not the model, decides whether the work passes.
+
+- **Checked results:** code must compile, contain no stubs and pass its tests before it is accepted.
+- **Useful retries:** when a check fails, the next attempt gets the actual error, plus a review where one helps.
+- **Clear limits:** you choose which files it may change, and it stops and reports failure instead of retrying forever.
+- **Local and private:** prompts and code go to the model server on your own machine, with no hosted model and no per-token fees.
+- **Easy to connect:** other tools can send a job and read the result as JSON.
+
+Passing tests is only as good as the tests themselves, so review the changes before you rely on them.
+
 ## How it works
 
 ![MillTerminal data flow: plan, then research, build, validate and review for each chunk](docs/data-flow.svg)
