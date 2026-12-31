@@ -4,6 +4,12 @@ MillTerminal loops a local language model through planning, research, build, val
 
 Python is the supported language. C# and web (HTML, CSS, JavaScript) support is **experimental**.
 
+## How it works
+
+![MillTerminal data flow: plan, then research, build, validate and review for each chunk](docs/data-flow.svg)
+
+Only the validate step can seal a chunk, and it never asks a model. A failed chunk goes back to build with the real test output, plus a review when the cause is not obvious. It is blocked when it runs out of attempts or stops making progress.
+
 ## Safety
 
 The network guard is **not a security boundary**. Model-written code can still do harm. Run MillTerminal in a container or a virtual machine, and keep credentials and important files out of it. See [SECURITY.md](SECURITY.md).

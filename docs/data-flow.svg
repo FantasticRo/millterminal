@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 600" width="1440" height="600" role="img" aria-labelledby="ti de">
+<title id="ti">MillTerminal data flow</title>
+<desc id="de">A request is planned into chunks. Each chunk is researched, built and validated. A pass seals the chunk. A failure goes to review and back to build until it passes or is blocked. Validation never uses a model.</desc>
+<style>text{font-family:"Segoe UI",Helvetica,Arial,sans-serif}.t{font-size:16px;font-weight:600;fill:#f8fafc;text-anchor:middle}.s{font-size:12px;fill:#cbd5e1;text-anchor:middle}.l{font-size:12.5px}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker><marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#34d399"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fb7185"/></marker><marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#22d3ee"/></marker><marker id="v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#a78bfa"/></marker></defs>
+<rect width="1440" height="600" rx="14" fill="#0f172a"/>
+<rect x="425" y="92" width="575" height="318" rx="12" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="8 5"/>
+<text x="440" y="398" class="l" fill="#fbbf24" text-anchor="start">FOR EACH CHUNK</text>
+<path d="M180 168 H224" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M380 168 H444" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M600 168 H634" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M790 168 H824" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M980 158 H1054" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#g)"/>
+<text x="1027" y="148" class="l" fill="#34d399" text-anchor="middle">pass</text>
+<path d="M1210 168 H1254" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#g)"/>
+<path d="M1335 206 V294" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M1135 130 V66 H525 V124" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="830" y="58" class="l" fill="#cbd5e1" text-anchor="middle">next chunk, after a seal or a block</text>
+<path d="M865 206 V294" fill="none" stroke="#fb7185" stroke-width="1.8" marker-end="url(#r)"/>
+<text x="857" y="254" class="l" fill="#fb7185" text-anchor="end">fail</text>
+<path d="M745 338 H712 V212" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="760" y="278" class="l" fill="#cbd5e1" text-anchor="middle">diagnosis</text>
+<path d="M980 186 H1025 V338 H1054" fill="none" stroke="#fb7185" stroke-width="1.8" marker-end="url(#r)"/>
+<path d="M1210 338 H1254" fill="none" stroke="#fb7185" stroke-width="1.8" marker-end="url(#r)"/>
+<path d="M305 206 V464" fill="none" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#c)" marker-start="url(#c)" stroke-dasharray="5 4"/>
+<path d="M590 206 V464" fill="none" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#c)" marker-start="url(#c)" stroke-dasharray="5 4"/>
+<path d="M665 206 V464" fill="none" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#c)" marker-start="url(#c)" stroke-dasharray="5 4"/>
+<path d="M780 376 V464" fill="none" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#c)" marker-start="url(#c)" stroke-dasharray="5 4"/>
+<path d="M945 206 V464" fill="none" stroke="#a78bfa" stroke-width="1.8" marker-end="url(#v)" marker-start="url(#v)"/>
+<rect x="30" y="130" width="150" height="76" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+<text x="105.0" y="158.0" class="t">Request</text>
+<text x="105.0" y="175.0" class="s">goal, allowed files,</text>
+<text x="105.0" y="190.0" class="s">tests</text>
+<rect x="230" y="130" width="150" height="76" rx="8" fill="#0b3344" stroke="#22d3ee" stroke-width="1.8"/>
+<text x="305.0" y="158.0" class="t">Plan</text>
+<text x="305.0" y="175.0" class="s">split goal into chunks</text>
+<text x="305.0" y="190.0" class="s">(skipped if files named)</text>
+<rect x="450" y="130" width="150" height="76" rx="8" fill="#0b3344" stroke="#22d3ee" stroke-width="1.8"/>
+<text x="525.0" y="158.0" class="t">Research</text>
+<text x="525.0" y="175.0" class="s">notes for this chunk</text>
+<text x="525.0" y="190.0" class="s">(skipped if not needed)</text>
+<rect x="640" y="130" width="150" height="76" rx="8" fill="#0b3344" stroke="#22d3ee" stroke-width="1.8"/>
+<text x="715.0" y="165.5" class="t">Build</text>
+<text x="715.0" y="182.5" class="s">writes the code</text>
+<rect x="830" y="130" width="150" height="76" rx="8" fill="#0a3b2e" stroke="#34d399" stroke-width="1.8"/>
+<text x="905.0" y="158.0" class="t">Validate</text>
+<text x="905.0" y="175.0" class="s">compile, stub scan,</text>
+<text x="905.0" y="190.0" class="s">run the tests</text>
+<rect x="1060" y="130" width="150" height="76" rx="8" fill="#0a3b2e" stroke="#34d399" stroke-width="1.8"/>
+<text x="1135.0" y="165.5" class="t">Sealed</text>
+<text x="1135.0" y="182.5" class="s">its tests passed</text>
+<rect x="1260" y="130" width="150" height="76" rx="8" fill="#0a3b2e" stroke="#34d399" stroke-width="1.8"/>
+<text x="1335.0" y="158.0" class="t">Final verify</text>
+<text x="1335.0" y="175.0" class="s">your own command,</text>
+<text x="1335.0" y="190.0" class="s">if you gave one</text>
+<rect x="745" y="300" width="150" height="76" rx="8" fill="#0b3344" stroke="#22d3ee" stroke-width="1.8"/>
+<text x="820.0" y="328.0" class="t">Review</text>
+<text x="820.0" y="345.0" class="s">explains the failure</text>
+<text x="820.0" y="360.0" class="s">(skipped if obvious)</text>
+<rect x="1060" y="300" width="150" height="76" rx="8" fill="#4a1526" stroke="#fb7185" stroke-width="1.8"/>
+<text x="1135.0" y="328.0" class="t">Blocked</text>
+<text x="1135.0" y="345.0" class="s">out of attempts</text>
+<text x="1135.0" y="360.0" class="s">or no progress</text>
+<rect x="1260" y="300" width="150" height="76" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+<text x="1335.0" y="328.0" class="t">Result</text>
+<text x="1335.0" y="345.0" class="s">status, changed files,</text>
+<text x="1335.0" y="360.0" class="s">best draft if failed</text>
+<rect x="230" y="470" width="570" height="64" rx="8" fill="#0b3344" stroke="#22d3ee" stroke-width="1.8"/>
+<text x="515.0" y="499.5" class="t">Local model server</text>
+<text x="515.0" y="516.5" class="s">OpenAI-compatible, on your own machine</text>
+<rect x="850" y="470" width="190" height="64" rx="8" fill="#2e1b5b" stroke="#a78bfa" stroke-width="1.8"/>
+<text x="945.0" y="499.5" class="t">Project folder</text>
+<text x="945.0" y="516.5" class="s">Build writes allowed files only</text>
+<rect x="230" y="562" width="14" height="14" rx="3" fill="#0b3344" stroke="#22d3ee" stroke-width="1.5"/>
+<text x="251" y="574" class="l" fill="#cbd5e1" text-anchor="start">uses the local model</text>
+<rect x="420" y="562" width="14" height="14" rx="3" fill="#0a3b2e" stroke="#34d399" stroke-width="1.5"/>
+<text x="441" y="574" class="l" fill="#cbd5e1" text-anchor="start">no model: exit codes and code checks</text>
+<rect x="700" y="562" width="14" height="14" rx="3" fill="#4a1526" stroke="#fb7185" stroke-width="1.5"/>
+<text x="721" y="574" class="l" fill="#cbd5e1" text-anchor="start">gave up</text>
+<rect x="810" y="562" width="14" height="14" rx="3" fill="#2e1b5b" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="831" y="574" class="l" fill="#cbd5e1" text-anchor="start">your files</text>
+</svg>
