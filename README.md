@@ -21,7 +21,7 @@ You need Python 3.11 or newer and git.
 Linux or macOS:
 
 ```
-git clone <repository-url> millterminal
+git clone https://github.com/FantasticRo/millterminal.git
 cd millterminal
 python3 -m venv .venv
 source .venv/bin/activate
@@ -31,7 +31,7 @@ python -m pip install -e ".[test]"
 Windows (PowerShell):
 
 ```
-git clone <repository-url> millterminal
+git clone https://github.com/FantasticRo/millterminal.git
 cd millterminal
 python -m venv .venv
 .venv\Scripts\Activate.ps1
