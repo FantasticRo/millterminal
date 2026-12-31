@@ -224,3 +224,29 @@ def test_flint_review_env_overrides_can_disable_bias_and_tune_budget(server, mon
     think_req, _ans_req = _Handler.seen
     assert think_req["max_tokens"] == 1200
     assert "logit_bias" not in think_req
+
+
+def _think_spec(**kw):
+    return StageSpec(name="build", role="codegen", max_tokens=500,
+                     **{"model": "recursivesi/flint", "think_tokens": 9000, **kw})
+
+
+def test_flint_build_thinks_then_answers_with_its_own_cap(server):
+    _Handler.mode = "normal"
+    res = StreamBackend(endpoint=server).call(
+        _think_spec(), "write a", prefill="=== FILE: a.py ===\n", extra_stops=["=== END ==="])
+    think_req, ans_req = _Handler.seen
+    assert think_req["max_tokens"] == 9000 and think_req["prompt"].endswith("<think>")
+    assert "</think>" in think_req["stop"] and "logit_bias" not in think_req
+    assert ans_req["max_tokens"] == 500
+    assert ans_req["prompt"].endswith("    return 1\n</think>=== FILE: a.py ===\n")
+    assert res.text.startswith("=== FILE: a.py ===") and res.text.count("def a()") == 1
+    assert res.reasoning_tokens == 2 and res.output_tokens == 4
+
+
+@pytest.mark.parametrize("kw", [{"think_tokens": None}, {"think_tokens": 0},
+                                {"model": "google/gemma-4-12b"}, {"model": "other-model"}])
+def test_build_without_a_think_budget_or_flint_makes_one_call(server, kw):
+    _Handler.mode = "normal"
+    StreamBackend(endpoint=server).call(_think_spec(**kw), "write a")
+    assert len(_Handler.seen) == 1

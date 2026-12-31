@@ -386,6 +386,8 @@ class StageSpec:
     max_tokens: int | None = None
     timeout_s: int | None = None
     why: str = ""
+    #: Tokens the model may think before a build answer. None or 0 skips thinking.
+    think_tokens: int | None = None
 
     @property
     def is_deterministic(self) -> bool:
@@ -413,6 +415,7 @@ class Roster:
                 max_tokens=spec.get("max_tokens"),
                 timeout_s=spec.get("timeout_s"),
                 why=spec.get("why", ""),
+                think_tokens=spec.get("think_tokens"),
             )
             for name, spec in raw.items()
         }

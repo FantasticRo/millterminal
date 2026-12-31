@@ -30,6 +30,7 @@ _CHECK_EVERY = 16
 _REVIEW_THINK_TOKENS = 800
 _REVIEW_ANSWER_TOKENS = 450
 _PATCH_MAX_TOKENS = 4096
+_MIN_THINK_TOKENS_PER_S = 20  # slowest speed the build thinking phase allows for
 
 # Exact BPE token IDs for pure hesitation / self-reflection words in
 # recursivesi/flint (flint-Q4_K_M.gguf, gpt2 BPE, 150,144 vocab):
@@ -298,6 +299,33 @@ class StreamBackend:
             r_tokens = int(usage["reasoning_tokens"])
             text_prompt_logged = closed_prompt
         else:
+            think_usage, think_count = {}, 0
+            if (
+                spec.name == "build"
+                and (spec.think_tokens or 0) > 0
+                and "flint" in model.lower()
+                and not want_json
+                and not chat_mode
+                and text_prompt.endswith("<think></think>")
+            ):
+                # Think first, then close the channel so the answer keeps its own
+                # prefill, stops and token cap. A failed call falls through with
+                # empty thinking and the answer call reports the error.
+                open_think_prompt = text_prompt[:-len("</think>")]
+                think_body, think_usage, think_count, _, _, _ = self._stream_sse(
+                    endpoint,
+                    {
+                        "model": model,
+                        "prompt": open_think_prompt,
+                        "stream": True,
+                        "temperature": spec.temperature if spec.temperature is not None else 0.2,
+                        "max_tokens": int(spec.think_tokens),
+                        "stop": ["</think>", "<|user|>", "<|end_of_text|>"],
+                        **sampling_extra,
+                    },
+                    max(timeout, spec.think_tokens / _MIN_THINK_TOKENS_PER_S),
+                )
+                text_prompt = open_think_prompt + think_body + "</think>"
             text_prompt_logged = text_prompt + prefill
             is_file_prefill = prefill.lstrip().startswith("=== FILE:")
             base_stops = [s for s in DEFAULT_STOPS if s != "=== END ===" or is_file_prefill]
@@ -348,7 +376,11 @@ class StreamBackend:
                 require_delim=require_delim,
                 path="/chat/completions" if chat_mode else "/completions",
             )
-            r_tokens = 0
+            r_tokens = int(think_usage.get("completion_tokens") or think_count)
+            if r_tokens:
+                answer_tokens = int((usage or {}).get("completion_tokens") or nchunks)
+                usage = {**(usage or {}), "completion_tokens": r_tokens + answer_tokens,
+                         "reasoning_tokens": r_tokens}
 
         elapsed = time.monotonic() - started
         strip_fn = getattr(helper, "strip_leaked_reasoning", None) or strip_leaked_reasoning
