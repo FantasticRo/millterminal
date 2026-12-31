@@ -84,6 +84,11 @@ class TestSandbox:
             project.write(str(target), "pwned = True")
         assert not target.exists()
 
+    def test_absolute_path_inside_the_project_is_that_file(self, project):
+        target = project.root / "pkg" / "mod.py"
+        assert project.resolve(str(target)) == target
+        assert project.write(str(target), "y = 2").rel == "pkg/mod.py"
+
     def test_windows_style_traversal_is_refused(self, project):
         with pytest.raises(SandboxViolation):
             project.write(r"..\..\db.py", "pwned = True")

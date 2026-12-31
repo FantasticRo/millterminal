@@ -217,7 +217,11 @@ class Project:
         Note this resolves against the *real* filesystem, so a symlink planted
         inside the sandbox that points out of it is rejected too.
         """
-        rel = str(rel).strip().replace("\\", "/").lstrip("/")
+        rel = str(rel).strip().replace("\\", "/")
+        # An absolute path keeps its root so the check below judges where it really
+        # points. Stripping the slash on POSIX would move it inside the sandbox.
+        if not Path(rel).is_absolute():
+            rel = rel.lstrip("/")
         if not rel:
             raise SandboxViolation("empty path")
 
