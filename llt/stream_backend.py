@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Sequence
 
 from .config import StageSpec
+from .context_size import SMALL_ANSWER_TOKENS, build_budget, loaded_context
 from .llm import LLMResult, LocalLLMError
 from .prompt_format import preclosed_prompt_for, strip_leaked_reasoning
 from .stream_guard import DEFAULT_STOPS, detect_stream_runaway
@@ -300,9 +301,15 @@ class StreamBackend:
             text_prompt_logged = closed_prompt
         else:
             think_usage, think_count = {}, 0
+            think_budget, answer_cap = 0, spec.max_tokens
+            if spec.name == "build" and (
+                (spec.think_tokens or 0) > 0 or (spec.max_tokens or 0) > SMALL_ANSWER_TOKENS
+            ):
+                think_budget, answer_cap = build_budget(
+                    loaded_context(endpoint, model), len(text_prompt) + len(prefill),
+                    spec.think_tokens, spec.max_tokens)
             if (
-                spec.name == "build"
-                and (spec.think_tokens or 0) > 0
+                think_budget > 0
                 and "flint" in model.lower()
                 and not want_json
                 and not chat_mode
@@ -319,11 +326,11 @@ class StreamBackend:
                         "prompt": open_think_prompt,
                         "stream": True,
                         "temperature": spec.temperature if spec.temperature is not None else 0.2,
-                        "max_tokens": int(spec.think_tokens),
+                        "max_tokens": think_budget,
                         "stop": ["</think>", "<|user|>", "<|end_of_text|>"],
                         **sampling_extra,
                     },
-                    max(timeout, spec.think_tokens / _MIN_THINK_TOKENS_PER_S),
+                    max(timeout, think_budget / _MIN_THINK_TOKENS_PER_S),
                 )
                 text_prompt = open_think_prompt + think_body + "</think>"
             text_prompt_logged = text_prompt + prefill
@@ -352,8 +359,8 @@ class StreamBackend:
                 payload["messages"] = messages
             else:
                 payload["prompt"] = text_prompt_logged
-            if spec.max_tokens:
-                payload["max_tokens"] = spec.max_tokens
+            if answer_cap:
+                payload["max_tokens"] = answer_cap
             elif prefill.lstrip().startswith("<<<<<<< SEARCH"):
                 payload["max_tokens"] = _PATCH_MAX_TOKENS
             expect_delimiters = "=== END ===" in extra_stops

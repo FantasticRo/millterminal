@@ -227,11 +227,13 @@ def test_flint_review_env_overrides_can_disable_bias_and_tune_budget(server, mon
 
 
 def _think_spec(**kw):
-    return StageSpec(name="build", role="codegen", max_tokens=500,
-                     **{"model": "recursivesi/flint", "think_tokens": 9000, **kw})
+    return StageSpec(name="build", role="codegen",
+                     **{"model": "recursivesi/flint", "think_tokens": 9000,
+                        "max_tokens": 500, **kw})
 
 
-def test_flint_build_thinks_then_answers_with_its_own_cap(server):
+def test_flint_build_thinks_then_answers_with_its_own_cap(server, monkeypatch):
+    monkeypatch.setenv("LLT_CONTEXT_TOKENS", "100000")
     _Handler.mode = "normal"
     res = StreamBackend(endpoint=server).call(
         _think_spec(), "write a", prefill="=== FILE: a.py ===\n", extra_stops=["=== END ==="])
@@ -249,4 +251,20 @@ def test_flint_build_thinks_then_answers_with_its_own_cap(server):
 def test_build_without_a_think_budget_or_flint_makes_one_call(server, kw):
     _Handler.mode = "normal"
     StreamBackend(endpoint=server).call(_think_spec(**kw), "write a")
+    assert len(_Handler.seen) == 1
+
+
+def test_unknown_context_shrinks_both_build_limits(server, monkeypatch):
+    monkeypatch.delenv("LLT_CONTEXT_TOKENS", raising=False)
+    _Handler.mode = "normal"
+    StreamBackend(endpoint=server).call(_think_spec(think_tokens=16000, max_tokens=6000), "write a")
+    think_req, ans_req = _Handler.seen
+    assert ans_req["max_tokens"] == 3000
+    assert 512 <= think_req["max_tokens"] < 8192 - 3000
+
+
+def test_no_room_to_think_goes_straight_to_the_answer(server, monkeypatch):
+    monkeypatch.setenv("LLT_CONTEXT_TOKENS", "8192")
+    _Handler.mode = "normal"
+    StreamBackend(endpoint=server).call(_think_spec(), "x" * 24000)
     assert len(_Handler.seen) == 1

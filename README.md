@@ -70,6 +70,8 @@ export LLT_MODEL=your-model-id
 
 On Windows PowerShell use `$env:LLT_MODEL = "your-model-id"`.
 
+With Flint, each build thinks before it answers. How long it may think depends on the loaded context, up to 16,000 tokens, so a larger context can help on hard tasks. LM Studio and llama.cpp report the size themselves. For another server set `LLT_CONTEXT_TOKENS`, otherwise 8192 is assumed.
+
 ## Check your setup
 
 ```
